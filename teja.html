@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Skill Learning Academy Marketplace</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(to right, #4facfe, #00f2fe);
+        }
+
+        header {
+            background: #222;
+            color: white;
+            text-align: center;
+            padding: 15px;
+            font-size: 24px;
+        }
+
+        nav {
+            background: #333;
+            text-align: center;
+            padding: 10px;
+        }
+
+        nav a {
+            color: white;
+            margin: 10px;
+            cursor: pointer;
+        }
+
+        nav a:hover { color: yellow; }
+
+        .container {
+            width: 85%;
+            margin: 20px auto;
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+        }
+
+        section { display: none; }
+        .active { display: block; }
+
+        input, select {
+            width: 100%;
+            padding: 10px;
+            margin: 10px 0;
+        }
+
+        button {
+            background: #4facfe;
+            color: white;
+            padding: 10px;
+            border: none;
+            border-radius: 5px;
+        }
+
+        .course-card {
+            border: 1px solid #ddd;
+            padding: 15px;
+            margin: 10px 0;
+        }
+
+        .success {
+            color: green;
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body>
+
+<header>Skill Learning Academy Marketplace</header>
+
+<nav>
+    <a onclick="showPage('register')">Register</a>
+    <a onclick="showPage('login')">Login</a>
+    <a onclick="showPage('courses')">Courses</a>
+    <a onclick="showPage('mycourses')">My Courses</a>
+</nav>
+
+<div class="container">
+
+<!-- REGISTER -->
+<section id="register" class="active">
+    <h2>Register</h2>
+    <input type="email" placeholder="Email">
+    <input type="password" placeholder="Password">
+    <button onclick="register()">Register</button>
+</section>
+
+<!-- LOGIN -->
+<section id="login">
+    <h2>Login</h2>
+    <input type="email" placeholder="Email">
+    <input type="password" placeholder="Password">
+    <button onclick="login()">Login</button>
+</section>
+
+<!-- COURSES -->
+<section id="courses">
+    <h2>Courses</h2>
+
+    <div class="course-card">
+        <h3>Web Development</h3>
+        <button onclick="viewCourse('Web Development','30 Days',50)">View</button>
+    </div>
+
+    <div class="course-card">
+        <h3>Python Programming</h3>
+        <button onclick="viewCourse('Python Programming','45 Days',60)">View</button>
+    </div>
+</section>
+
+<!-- DETAILS -->
+<section id="details">
+    <h2>Course Details</h2>
+    <p id="cName"></p>
+    <p id="cDuration"></p>
+    <p id="cPrice"></p>
+    <button onclick="enroll()">Enroll</button>
+</section>
+
+<!-- PAYMENT -->
+<section id="payment">
+    <h2>Payment</h2>
+    <p id="payCourse"></p>
+
+    <select>
+        <option>UPI</option>
+        <option>Credit Card</option>
+    </select>
+
+    <input type="password" id="upiPin" placeholder="Enter 6-digit PIN">
+    <button onclick="pay()">Pay</button>
+
+    <p id="msg" class="success"></p>
+</section>
+
+<!-- MY COURSES -->
+<section id="mycourses">
+    <h2>My Courses</h2>
+    <ul id="courseList"></ul>
+</section>
+
+</div>
+
+<script>
+let isRegistered = false;
+let isLoggedIn = false;
+
+let courseName = "";
+let coursePrice = "";
+let enrolledCourses = [];
+
+// NAVIGATION
+function showPage(page) {
+
+    if ((page === "courses" || page === "mycourses") && !isLoggedIn) {
+        alert("Please login first!");
+        page = "login";
+    }
+
+    document.querySelectorAll("section").forEach(sec => sec.classList.remove("active"));
+    document.getElementById(page).classList.add("active");
+}
+
+// REGISTER
+function register() {
+    isRegistered = true;
+    alert("Registered successfully!");
+    showPage("login");
+}
+
+// LOGIN → DIRECT COURSES
+function login() {
+    if (!isRegistered) {
+        alert("Please register first!");
+        showPage("register");
+        return;
+    }
+
+    isLoggedIn = true;
+    alert("Login successful!");
+    showPage("courses");
+}
+
+// VIEW COURSE
+function viewCourse(name, duration, price) {
+
+    courseName = name;
+    coursePrice = price;
+
+    document.getElementById("cName").innerText = "Course: " + name;
+    document.getElementById("cDuration").innerText = "Duration: " + duration;
+    document.getElementById("cPrice").innerText = "Price: $" + price;
+
+    showPage("details");
+}
+
+// ENROLL
+function enroll() {
+    document.getElementById("payCourse").innerText =
+        "Course: " + courseName + " | Price: $" + coursePrice;
+
+    showPage("payment");
+}
+
+// PAYMENT WITH PIN VALIDATION
+function pay() {
+    let pin = document.getElementById("upiPin").value;
+
+    if (pin.length !== 6 || isNaN(pin)) {
+        alert("Enter valid 6-digit PIN!");
+        return;
+    }
+
+    document.getElementById("msg").innerText =
+        "✅ Payment Successful!";
+
+    enrolledCourses.push(courseName);
+
+    setTimeout(() => {
+        showMyCourses();
+    }, 1500);
+}
+
+// SHOW MY COURSES
+function showMyCourses() {
+    let list = document.getElementById("courseList");
+    list.innerHTML = "";
+
+    enrolledCourses.forEach(c => {
+        let li = document.createElement("li");
+        li.innerText = c;
+        list.appendChild(li);
+    });
+
+    showPage("mycourses");
+}
+</script>
+
+</body>
+</html>
